@@ -37,8 +37,9 @@ S= 55
 EXCLUDE = ["stock_id", "seconds_in_bucket", "stock_weights", "weights_wap","target"]
 FEATS = [c for c in df_train_gru.columns if c not in EXCLUDE]
 print("Calcul mu et std")
-mu, sd = df_train_gru[FEATS].mean(), df_train_gru[FEATS].std()+ 1e-6
-
+tr32 = df_train_gru[FEATS].astype(np.float32)
+mu, sd = tr32.mean(), tr32.std() + 1e-6
+del tr32
 def to_seq(df): 
 
     # convetion for Pytorch
@@ -75,8 +76,8 @@ class DsSeq(Dataset):
         a , b = idx*self.S , (idx+1)*self.S
         return self.X[a:b], self.sid[idx], self.y[a:b]
 
-dl_tr = DataLoader(DsSeq(Xtr.astype(np.float32), Str.astype(np.float32), Ytr.astype(np.float32)), batch_size=16, shuffle=True)
-dl_va = DataLoader(DsSeq(Xval.astype(np.float32), Sval.astype(np.float32), Yval.astype(np.float32)), batch_size=16)
+dl_tr = DataLoader(DsSeq(Xtr, Str, Ytr), batch_size=16, shuffle=True)
+dl_va = DataLoader(DsSeq(Xval, Sval, Yval), batch_size=16)
 del df_train_gru, df_valid_gru; gc.collect()
 print(" Dataloader generé, entrainemeent du model")
 #
